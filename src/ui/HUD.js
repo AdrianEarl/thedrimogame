@@ -2,9 +2,6 @@ import Phaser from "phaser";
 
 import { GAME_SETTINGS } from "../config/gameConfig";
 
-const formatMultiplier = (value) =>
-  Number.isInteger(value) ? String(value) : value.toFixed(1);
-
 const POWERUP_ROWS = 1;
 const POWERUP_BAR_WIDTH = 160;
 
@@ -13,7 +10,7 @@ const POWERUP_X = 1680;
 
 // HUD images (all optional: anything missing is skipped and the
 // plain HUD is used). Files live in public/assets/hud.
-//   hud-score : panel drawn behind SCORE / COINS / DISTANCE / COMBO
+//   hud-score : panel drawn behind COINS / DISTANCE
 //   hud-title : title card on the title screen (see MenuScreens.js)
 // Optional small icons, if you add them later: hud-coin (left of
 // COINS) and hud-magnet (power-up row).
@@ -30,8 +27,8 @@ export const HUD_ASSETS = [
 const HUD_SCALE = 1.1;
 
 // The score panel sits in the top-LEFT corner, scaled to fit inside
-// this box (pixels, before HUD_SCALE). SCORE, COINS, DISTANCE, COMBO
-// and BEST are drawn inside it, with the hearts right under it.
+// this box (pixels, before HUD_SCALE). COINS and DISTANCE are drawn
+// inside it, with the hearts right under it. (Coins are the score.)
 const SCORE_PANEL_BOX = { left: 20, top: 20, width: 520, height: 215 };
 
 // Heart texture size (the shape is drawn by code, no image needed)
@@ -41,12 +38,13 @@ const HEART_TEXTURE_SCALE = 2;
 
 // Where the texts sit inside the panel, as fractions of its size
 const SCORE_LAYOUT = {
-  colLeft: 0.27,
-  colRight: 0.73,
-  rowTop: 0.25,
-  rowMiddle: 0.5,
-  rowBottom: 0.75
+  rowCoins: 0.38,
+  rowDistance: 0.72
 };
+
+// Font sizes (before HUD_SCALE). Coins are the score, so they are big.
+const COINS_FONT_SIZE = 44;
+const DISTANCE_FONT_SIZE = 24;
 
 export default class HUD {
   // Called from GameScene.preload()
@@ -93,23 +91,11 @@ export default class HUD {
     }
 
     // =================================
-    // SCORE / COINS / DISTANCE / COMBO
+    // COINS (the score) / DISTANCE
     // =================================
 
-    this.scoreText = scene.add.text(
-      centerX - 170,
-      155,
-      "SCORE: 0",
-      {
-        fontFamily: "Arial",
-        fontSize: "30px",
-        color: "#ffffff",
-        fontStyle: "bold"
-      }
-    ).setOrigin(0.5);
-
     this.coinsText = scene.add.text(
-      centerX + 170,
+      centerX,
       155,
       "COINS: 0",
       {
@@ -121,7 +107,7 @@ export default class HUD {
     ).setOrigin(0.5);
 
     this.distanceText = scene.add.text(
-      centerX - 170,
+      centerX,
       200,
       "DISTANCE: 0 m",
       {
@@ -132,32 +118,6 @@ export default class HUD {
       }
     ).setOrigin(0.5);
 
-    this.comboText = scene.add.text(
-      centerX + 170,
-      200,
-      "COMBO x1",
-      {
-        fontFamily: "Arial",
-        fontSize: "26px",
-        color: "#dddddd",
-        fontStyle: "bold"
-      }
-    ).setOrigin(0.5);
-
-    this.bestText = scene.add.text(
-      1880,
-      40,
-      "BEST: 0",
-      {
-        fontFamily: "Arial",
-        fontSize: "24px",
-        color: "#ffffff",
-        fontStyle: "bold"
-      }
-    ).setOrigin(1, 0.5);
-
-    this.comboBaseColor = "#dddddd";
-    this.lastMultiplier = 1;
     this.lastDistance = -1;
 
     // =================================
@@ -259,11 +219,8 @@ export default class HUD {
     // DEPTHS
     // =================================
 
-    this.scoreText.setDepth(100);
     this.coinsText.setDepth(100);
     this.distanceText.setDepth(100);
-    this.comboText.setDepth(100);
-    this.bestText.setDepth(100);
     this.bannerTitle.setDepth(120);
     this.bannerSub.setDepth(120);
 
@@ -373,27 +330,14 @@ export default class HUD {
     const top = box.top;
     const centerX = left + width / 2;
 
-    const colLeft = left + width * SCORE_LAYOUT.colLeft;
-    const colRight = left + width * SCORE_LAYOUT.colRight;
+    const rowCoins = top + height * SCORE_LAYOUT.rowCoins;
+    const rowDistance = top + height * SCORE_LAYOUT.rowDistance;
 
-    const rowTop = top + height * SCORE_LAYOUT.rowTop;
-    const rowMiddle = top + height * SCORE_LAYOUT.rowMiddle;
-    const rowBottom = top + height * SCORE_LAYOUT.rowBottom;
+    this.styleText(this.coinsText, COINS_FONT_SIZE);
+    this.coinsText.setPosition(centerX, rowCoins);
 
-    this.styleText(this.scoreText, 26);
-    this.scoreText.setPosition(colLeft, rowTop);
-
-    this.styleText(this.coinsText, 26);
-    this.coinsText.setPosition(colRight, rowTop);
-
-    this.styleText(this.distanceText, 22);
-    this.distanceText.setPosition(colLeft, rowMiddle);
-
-    this.styleText(this.comboText, 22);
-    this.comboText.setPosition(colRight, rowMiddle);
-
-    this.styleText(this.bestText, 22);
-    this.bestText.setOrigin(0.5).setPosition(centerX, rowBottom);
+    this.styleText(this.distanceText, DISTANCE_FONT_SIZE);
+    this.distanceText.setPosition(centerX, rowDistance);
 
     // HEARTS: under the panel
     const bottom = top + height;
@@ -426,11 +370,8 @@ export default class HUD {
   setVisible(visible) {
     const elements = [
       this.scorePanel,
-      this.scoreText,
       this.coinsText,
       this.distanceText,
-      this.comboText,
-      this.bestText,
       this.heartsContainer,
       this.coinIcon
     ];
@@ -600,11 +541,12 @@ export default class HUD {
   }
 
   // =================================
-  // SCORE / DISTANCE / COMBO / BEST
+  // COINS / DISTANCE
   // =================================
 
+  // Coins are the score (10 points each), so only the coin count
+  // is shown. "score" is accepted but not displayed.
   updateScore(score, coins) {
-    this.scoreText.setText(`SCORE: ${score}`);
     this.coinsText.setText(`COINS: ${coins}`);
 
     this.placeCoinIcon();
@@ -616,54 +558,6 @@ export default class HUD {
     this.lastDistance = meters;
 
     this.distanceText.setText(`DISTANCE: ${meters} m`);
-  }
-
-  updateBest(best) {
-    this.bestText.setText(`BEST: ${best}`);
-  }
-
-  updateCombo(multiplier, streak) {
-    const label = `COMBO x${formatMultiplier(multiplier)}`;
-
-    const baseColor = multiplier > 1 ? "#7dffb0" : "#dddddd";
-
-    if (
-      label === this.comboText.text &&
-      multiplier === this.lastMultiplier
-    ) {
-      return;
-    }
-
-    this.comboText.setText(label);
-    this.comboBaseColor = baseColor;
-
-    if (multiplier > this.lastMultiplier) {
-      // Combo went up: green pop
-      this.comboText.setColor(baseColor);
-
-      this.scene.tweens.add({
-        targets: this.comboText,
-        scale: { from: 1.5, to: 1 },
-        duration: 250,
-        ease: "Back.easeOut"
-      });
-    } else if (multiplier < this.lastMultiplier) {
-      // Combo lost: red flash
-      this.comboText.setColor("#ff5555");
-
-      this.scene.tweens.add({
-        targets: this.comboText,
-        scale: { from: 1.3, to: 1 },
-        duration: 400,
-        onComplete: () => {
-          this.comboText.setColor(this.comboBaseColor);
-        }
-      });
-    } else {
-      this.comboText.setColor(baseColor);
-    }
-
-    this.lastMultiplier = multiplier;
   }
 
   // =================================

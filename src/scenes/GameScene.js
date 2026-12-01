@@ -32,9 +32,6 @@ const DEATH_FRAME_COUNT = 5;
 // Coin pickup sound
 const COIN_SFX_PATH = "/assets/soundassets/Coin-Sound-Effect.mp3";
 
-const formatMultiplier = (value) =>
-  Number.isInteger(value) ? String(value) : value.toFixed(1);
-
 // Rotating milestone events (every GAME_SETTINGS.milestoneEvery meters)
 const MILESTONE_EVENTS = [
   { id: "surge", title: "SPEED SURGE!" },
@@ -378,8 +375,7 @@ export default class GameScene extends Phaser.Scene {
 
     this.coinSystem = new CoinSystem(
       this,
-      (x, y) => this.handleCoinCollected(x, y),
-      (result, x, y) => this.handleGroupResolved(result, x, y)
+      (x, y) => this.handleCoinCollected(x, y)
     );
 
     this.powerUpSystem = new PowerUpSystem(this);
@@ -406,7 +402,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   // =================================
-  // 11. COIN / COMBO CALLBACKS
+  // 11. COIN CALLBACK
   // =================================
 
   handleCoinCollected(x, y) {
@@ -422,28 +418,6 @@ export default class GameScene extends Phaser.Scene {
     if (!this.cache.audio.exists("coin-sfx")) return;
 
     this.sound.play("coin-sfx", { volume: 0.6 });
-  }
-
-  handleGroupResolved(result, x, y) {
-    if (this.dying || this.gameOver) return;
-
-    if (result === "complete") {
-      const multiplier = this.scoreSystem.completeGroup();
-
-      this.sfx.play("perfect");
-
-      this.hud.spawnFloatingText(
-        x,
-        y - 70,
-        `PERFECT! x${formatMultiplier(multiplier)}`,
-        "#7dffb0",
-        40
-      );
-    } else if (result === "missed") {
-      if (GAME_SETTINGS.comboBreakOnMiss) {
-        this.scoreSystem.breakCombo();
-      }
-    }
   }
 
   // =================================
@@ -529,13 +503,11 @@ export default class GameScene extends Phaser.Scene {
       remaining: GAME_SETTINGS.eventDuration
     };
 
-    this.scoreSystem.addBonus(GAME_SETTINGS.milestoneBonus);
-
     this.sfx.play("milestone");
 
     this.hud.showBanner(
       `${meters} M`,
-      `${event.title}  +${GAME_SETTINGS.milestoneBonus}`
+      event.title
     );
   }
 
@@ -686,7 +658,6 @@ export default class GameScene extends Phaser.Scene {
       isNewBest: result.isNewBest,
       distance: this.scoreSystem.distance,
       coins: this.scoreSystem.coins,
-      maxMultiplier: this.scoreSystem.maxMultiplier,
       time: this.elapsedTime,
       hits: this.scoreSystem.hits
     });
@@ -905,8 +876,8 @@ export default class GameScene extends Phaser.Scene {
     this.scoreSystem.addDistance(meters);
     this.checkMilestones();
 
-    // BACKGROUND CHANGES EVERY 1000 METERS
-    this.backgroundSystem.setDistance(this.scoreSystem.distance);
+    // BACKGROUND CHANGES AT 1000, 2500, 4500 ... POINTS
+    this.backgroundSystem.setScore(this.scoreSystem.score);
 
     // BACKGROUND + SPEED LINES
     this.updateBackground(deltaSeconds);

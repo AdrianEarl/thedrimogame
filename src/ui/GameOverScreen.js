@@ -1,6 +1,3 @@
-const formatMultiplier = (value) =>
-  Number.isInteger(value) ? String(value) : value.toFixed(1);
-
 const formatTime = (seconds) => {
   const total = Math.floor(seconds);
   const minutes = Math.floor(total / 60);
@@ -82,7 +79,6 @@ export default class GameOverScreen {
     const labels = [
       "DISTANCE",
       "COINS COLLECTED",
-      "BEST COMBO",
       "TIME SURVIVED",
       "HITS TAKEN"
     ];
@@ -146,15 +142,13 @@ export default class GameOverScreen {
     ]);
   }
 
-  // stats = { score, best, isNewBest, distance, coins,
-  //           maxMultiplier, time, hits }
+  // stats = { score, best, isNewBest, distance, coins, time, hits }
   show(stats) {
     this.finalScore.setText(`FINAL SCORE: ${stats.score}`);
 
     const values = [
       `${Math.floor(stats.distance)} m`,
       `${stats.coins}`,
-      `x${formatMultiplier(stats.maxMultiplier)}`,
       formatTime(stats.time),
       `${stats.hits}`
     ];

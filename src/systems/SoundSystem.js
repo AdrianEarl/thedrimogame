@@ -14,9 +14,9 @@ export const SOUND_FILES = {
   death: { file: "Drimo-Death.mp3", volume: 0.8 }
 };
 
-// Looping background music. null = none yet.
-// Example: { file: "Music.mp3", volume: 0.35 }
-export const MUSIC_FILE = null;
+// Looping background music (public/assets/soundassets).
+// The file name must match exactly, including the capital .WAV
+export const MUSIC_FILE = { file: "Background-music.WAV", volume: 0.95 };
 
 const sfxKey = (name) => `sfx-${name}`;
 const MUSIC_KEY = "music";
@@ -24,6 +24,18 @@ const MUSIC_KEY = "music";
 export default class SoundSystem {
   // Called from GameScene.preload()
   static preload(scene) {
+    // A missing or undecodable file is skipped quietly in-game, so
+    // say so in the browser console (F12) to make it easy to find
+    scene.load.on("loaderror", (file) => {
+      if (file.type === "audio") {
+        console.warn(
+          `[Drimo] Sound failed to load: "${file.key}" (${file.url}). ` +
+            "Check the file exists, the name matches exactly, and " +
+            "it is not too big for the host."
+        );
+      }
+    });
+
     for (const [name, def] of Object.entries(SOUND_FILES)) {
       scene.load.audio(sfxKey(name), `${AUDIO_PATH}/${def.file}`);
     }
@@ -56,7 +68,21 @@ export default class SoundSystem {
   }
 
   playMusic() {
-    if (!MUSIC_FILE || !this.scene.cache.audio.exists(MUSIC_KEY)) return;
+    if (!MUSIC_FILE) return;
+
+    if (!this.scene.cache.audio.exists(MUSIC_KEY)) {
+      if (!this.warnedMusic) {
+        this.warnedMusic = true;
+
+        console.warn(
+          "[Drimo] Background music is not loaded, so it can't play. " +
+            "See the 'Sound failed to load' / 'Failed to process file' " +
+            "messages above."
+        );
+      }
+
+      return;
+    }
 
     if (!this.music) {
       this.music = this.scene.sound.add(MUSIC_KEY, {

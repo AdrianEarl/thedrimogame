@@ -12,6 +12,12 @@ const OBSTACLE_PATH = "/assets/obstacles";
 // enlarge    : false = ignores GAME_SETTINGS.obstacleEnlarge (1.5x)
 // scenes     : backgrounds the obstacle may appear in. Ids come from
 //              BACKGROUND_STAGES: "night", "searoad", "baywalk", "nrscc"
+//
+// Per scene:
+//   night   (1st) : pothole, puddle, barrier
+//   searoad (2nd) : puddle, cone, rock
+//   baywalk (3rd) : log, puddle, trash can
+//   nrscc   (4th) : puddle, hurdle, rock
 // footprint  : how much of the BOTTOM of the obstacle's shape can hurt
 //              Drimo (1 = the whole shape, 0.5 = the bottom half).
 //              Damage follows the real shape of the image (its
@@ -27,7 +33,7 @@ export const OBSTACLE_TYPES = [
     weight: 4,
     scale: 1,
     enlarge: false,
-    scenes: ["night", "searoad", "nrscc"],
+    scenes: ["night"],
     footprint: 1,
     jump: 0.15,
     minTime: 0
@@ -39,7 +45,7 @@ export const OBSTACLE_TYPES = [
     weight: 3,
     scale: 1,
     enlarge: false,
-    scenes: ["night", "baywalk"],
+    scenes: ["night", "searoad", "baywalk", "nrscc"],
     footprint: 1,
     jump: 0.15,
     minTime: 0
@@ -50,7 +56,7 @@ export const OBSTACLE_TYPES = [
     file: "Cone-Obstacle.png",
     weight: 3,
     scale: 1,
-    scenes: ["night", "nrscc"],
+    scenes: ["searoad"],
     footprint: 0.5,
     jump: 0.3,
     minTime: 0
@@ -61,7 +67,7 @@ export const OBSTACLE_TYPES = [
     file: "Rock-Obstacle.png",
     weight: 3,
     scale: 1,
-    scenes: ["searoad", "baywalk"],
+    scenes: ["searoad", "nrscc"],
     footprint: 0.6,
     jump: 0.35,
     minTime: 5
@@ -83,7 +89,7 @@ export const OBSTACLE_TYPES = [
     file: "Trash-Can-Obstacle.png",
     weight: 2,
     scale: 1.15,
-    scenes: ["night", "baywalk", "nrscc"],
+    scenes: ["baywalk"],
     footprint: 0.5,
     jump: 0.45,
     minTime: 15
@@ -105,7 +111,7 @@ export const OBSTACLE_TYPES = [
     file: "Barrier-Obstacle.png",
     weight: 1.5,
     scale: 1.1,
-    scenes: ["night", "nrscc"],
+    scenes: ["night"],
     footprint: 0.5,
     jump: 0.55,
     minTime: 25

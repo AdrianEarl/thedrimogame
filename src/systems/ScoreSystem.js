@@ -2,6 +2,8 @@ import { GAME_SETTINGS } from "../config/gameConfig";
 
 const BEST_KEY = "drimo_best_score";
 
+// Score = coins collected x GAME_SETTINGS.coinValue (10 points each).
+// Distance is still tracked (HUD + game over screen) but gives no points.
 export default class ScoreSystem {
   constructor(hud) {
     this.hud = hud;
@@ -9,17 +11,8 @@ export default class ScoreSystem {
     this.score = 0;
     this.coins = 0;
 
-    this.coinScore = 0;
-    this.bonusScore = 0;
-    this.distanceScore = 0; // fractional, floored when summed
-
     this.distance = 0; // meters
-
-    this.comboStreak = 0;
-    this.maxMultiplier = 1;
     this.hits = 0;
-
-    this.doubleScore = false;
 
     this.best = this.loadBest();
 
@@ -66,92 +59,26 @@ export default class ScoreSystem {
   }
 
   // =================================
-  // MULTIPLIERS
-  // =================================
-
-  getComboMultiplier() {
-    return Math.min(
-      GAME_SETTINGS.comboMax,
-      1 + this.comboStreak * GAME_SETTINGS.comboStep
-    );
-  }
-
-  getScoreMultiplier() {
-    return (
-      this.getComboMultiplier() *
-      (this.doubleScore ? 2 : 1)
-    );
-  }
-
-  setDoubleScore(active) {
-    this.doubleScore = active;
-  }
-
-  // =================================
   // EVENTS
   // =================================
 
   // Returns the points gained (for the floating text)
   collectCoin() {
-    const points = Math.round(
-      GAME_SETTINGS.coinValue * this.getScoreMultiplier()
-    );
-
     this.coins += 1;
-    this.coinScore += points;
 
     this.update();
 
-    return points;
-  }
-
-  // A whole coin group was collected. Returns the new multiplier.
-  completeGroup() {
-    this.comboStreak += 1;
-
-    const multiplier = this.getComboMultiplier();
-
-    this.maxMultiplier = Math.max(
-      this.maxMultiplier,
-      multiplier
-    );
-
-    this.update();
-
-    return multiplier;
-  }
-
-  // Returns true if there was a combo to break
-  breakCombo() {
-    const hadCombo = this.comboStreak > 0;
-
-    this.comboStreak = 0;
-
-    this.update();
-
-    return hadCombo;
+    return GAME_SETTINGS.coinValue;
   }
 
   registerHit() {
     this.hits += 1;
-    this.breakCombo();
   }
 
   addDistance(meters) {
     this.distance += meters;
 
-    this.distanceScore +=
-      meters *
-      GAME_SETTINGS.distanceScorePerMeter *
-      this.getScoreMultiplier();
-
-    this.update();
-  }
-
-  addBonus(points) {
-    this.bonusScore += points;
-
-    this.update();
+    this.hud.updateDistance(Math.floor(this.distance));
   }
 
   // =================================
@@ -159,10 +86,7 @@ export default class ScoreSystem {
   // =================================
 
   update() {
-    this.score =
-      this.coinScore +
-      this.bonusScore +
-      Math.floor(this.distanceScore);
+    this.score = this.coins * GAME_SETTINGS.coinValue;
 
     if (
       this.score !== this.lastScore ||
@@ -172,14 +96,8 @@ export default class ScoreSystem {
       this.lastCoins = this.coins;
 
       this.hud.updateScore(this.score, this.coins);
-      this.hud.updateBest(Math.max(this.best, this.score));
     }
 
     this.hud.updateDistance(Math.floor(this.distance));
-
-    this.hud.updateCombo(
-      this.getComboMultiplier(),
-      this.comboStreak
-    );
   }
 }

@@ -1,7 +1,18 @@
 import { GAME_SETTINGS } from "../config/gameConfig";
 
-// The background changes every this many meters
-export const BACKGROUND_CHANGE_EVERY = 1000;
+// The background changes based on the SCORE (coins x 10).
+// First change at 1000 points. Each next change is further away
+// than the last one: the gap starts at 1500 and grows by 500.
+//   1000, 2500, 4500, 7000, 10000 ...
+export const FIRST_CHANGE_SCORE = 1000;
+export const CHANGE_GAP_START = 1500;
+export const CHANGE_GAP_GROWTH = 500;
+
+// Score needed for the n-th background change (n = 1, 2, 3 ...)
+export const scoreForChange = (n) =>
+  FIRST_CHANGE_SCORE +
+  (n - 1) * CHANGE_GAP_START +
+  (CHANGE_GAP_GROWTH * (n - 1) * (n - 2)) / 2;
 
 // Length (meters) of the blank space placed between the END
 // transition of the old scene and the START transition of the
@@ -81,7 +92,7 @@ export default class BackgroundSystem {
     // Which background is currently being laid out
     this.stageIndex = 0;
 
-    // How many 1000 m steps have been reached
+    // How many background changes have happened
     this.step = 0;
 
     // Where the next image will be placed
@@ -237,14 +248,12 @@ export default class BackgroundSystem {
   // CHANGING THE BACKGROUND
   // =================================
 
-  // Call every frame while playing with the distance in meters
-  setDistance(meters) {
-    const step = Math.floor(meters / BACKGROUND_CHANGE_EVERY);
+  // Call every frame while playing with the current score
+  setScore(score) {
+    if (score >= scoreForChange(this.step + 1)) {
+      this.step += 1;
 
-    if (step > this.step) {
-      this.step = step;
-
-      this.changeStage(step % BACKGROUND_STAGES.length);
+      this.changeStage(this.step % BACKGROUND_STAGES.length);
     }
   }
 
