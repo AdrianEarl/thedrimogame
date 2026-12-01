@@ -15,8 +15,8 @@ export const SOUND_FILES = {
 };
 
 // Looping background music (public/assets/soundassets).
-// The file name must match exactly, including the capital .WAV
-export const MUSIC_FILE = { file: "Background-music.WAV", volume: 0.95 };
+// The file name must match exactly, including capitalization.
+export const MUSIC_FILE = { file: "Background-music.mp3", volume: 0.95 };
 
 const sfxKey = (name) => `sfx-${name}`;
 const MUSIC_KEY = "music";
