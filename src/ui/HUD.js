@@ -37,13 +37,18 @@ const HEART_H = 68;
 const HEART_TEXTURE_SCALE = 2;
 
 // Where the texts sit inside the panel, as fractions of its size
+// rowCoinsLabel : the small "COINS" title (in the green top part)
+// rowCoinsValue : the big number under it
+// rowDistance   : the distance line (unchanged)
 const SCORE_LAYOUT = {
-  rowCoins: 0.38,
-  rowDistance: 0.72
+  rowCoinsLabel: 0.2,
+  rowCoinsValue: 0.47,
+  rowDistance: 0.76
 };
 
-// Font sizes (before HUD_SCALE). Coins are the score, so they are big.
-const COINS_FONT_SIZE = 44;
+// Font sizes (before HUD_SCALE). The number is the score, so it is big.
+const COINS_LABEL_FONT_SIZE = 26;
+const COINS_FONT_SIZE = 64;
 const DISTANCE_FONT_SIZE = 24;
 
 export default class HUD {
@@ -94,13 +99,27 @@ export default class HUD {
     // COINS (the score) / DISTANCE
     // =================================
 
+    // Small title in the green part of the panel
+    this.coinsLabel = scene.add.text(
+      centerX,
+      125,
+      "COINS",
+      {
+        fontFamily: "Arial",
+        fontSize: "26px",
+        color: "#ffffff",
+        fontStyle: "bold"
+      }
+    ).setOrigin(0.5);
+
+    // The big number (coins x 10)
     this.coinsText = scene.add.text(
       centerX,
       155,
-      "COINS: 0",
+      "0",
       {
         fontFamily: "Arial",
-        fontSize: "30px",
+        fontSize: "64px",
         color: "#ffd447",
         fontStyle: "bold"
       }
@@ -219,6 +238,7 @@ export default class HUD {
     // DEPTHS
     // =================================
 
+    this.coinsLabel.setDepth(100);
     this.coinsText.setDepth(100);
     this.distanceText.setDepth(100);
     this.bannerTitle.setDepth(120);
@@ -244,7 +264,7 @@ export default class HUD {
     this.coinIcon = null;
 
     if (textures.exists("hud-coin")) {
-      this.coinIcon = this.scene.add.image(0, 155, "hud-coin");
+      this.coinIcon = this.scene.add.image(0, 125, "hud-coin");
 
       this.fitIcon(this.coinIcon, 36);
       this.coinIcon.setDepth(100);
@@ -330,11 +350,15 @@ export default class HUD {
     const top = box.top;
     const centerX = left + width / 2;
 
-    const rowCoins = top + height * SCORE_LAYOUT.rowCoins;
+    const rowCoinsLabel = top + height * SCORE_LAYOUT.rowCoinsLabel;
+    const rowCoinsValue = top + height * SCORE_LAYOUT.rowCoinsValue;
     const rowDistance = top + height * SCORE_LAYOUT.rowDistance;
 
+    this.styleText(this.coinsLabel, COINS_LABEL_FONT_SIZE);
+    this.coinsLabel.setPosition(centerX, rowCoinsLabel);
+
     this.styleText(this.coinsText, COINS_FONT_SIZE);
-    this.coinsText.setPosition(centerX, rowCoins);
+    this.coinsText.setPosition(centerX, rowCoinsValue);
 
     this.styleText(this.distanceText, DISTANCE_FONT_SIZE);
     this.distanceText.setPosition(centerX, rowDistance);
@@ -370,6 +394,7 @@ export default class HUD {
   setVisible(visible) {
     const elements = [
       this.scorePanel,
+      this.coinsLabel,
       this.coinsText,
       this.distanceText,
       this.heartsContainer,
@@ -402,8 +427,8 @@ export default class HUD {
     if (!this.coinIcon) return;
 
     this.coinIcon.setPosition(
-      this.coinsText.x - this.coinsText.width / 2 - 28,
-      this.coinsText.y
+      this.coinsLabel.x - this.coinsLabel.width / 2 - 28,
+      this.coinsLabel.y
     );
   }
 
@@ -544,10 +569,11 @@ export default class HUD {
   // COINS / DISTANCE
   // =================================
 
-  // Coins are the score (10 points each), so only the coin count
-  // is shown. "score" is accepted but not displayed.
+  // Every coin is worth GAME_SETTINGS.coinValue (10), so the big
+  // number is the score: 0, 10, 20, 30 ... ("coins" is accepted
+  // but not displayed).
   updateScore(score, coins) {
-    this.coinsText.setText(`COINS: ${coins}`);
+    this.coinsText.setText(`${score}`);
 
     this.placeCoinIcon();
   }
