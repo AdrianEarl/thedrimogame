@@ -15,6 +15,7 @@ import BirdSystem from "../systems/BirdSystem";
 import SoundSystem from "../systems/SoundSystem";
 
 import HUD from "../ui/HUD";
+import LoadingScreen from "../ui/LoadingScreen";
 import GameOverScreen from "../ui/GameOverScreen";
 import MenuScreens from "../ui/MenuScreens";
 import TouchControls from "../ui/TouchControls";
@@ -31,6 +32,9 @@ const DEATH_FRAME_COUNT = 5;
 
 // Coin pickup sound
 const COIN_SFX_PATH = "/assets/soundassets/Coin-Sound-Effect.mp3";
+
+// Coin pickup volume (0-1). Kept low so the music stays in front.
+const COIN_VOLUME = 0.3;
 
 // Rotating milestone events (every GAME_SETTINGS.milestoneEvery meters)
 const MILESTONE_EVENTS = [
@@ -115,6 +119,12 @@ export default class GameScene extends Phaser.Scene {
 
     // ALL OTHER SOUNDS + MUSIC (see SoundSystem.js)
     SoundSystem.preload(this);
+
+    // LOADING SCREEN: only when there is something to download.
+    // On a restart (R) everything is already cached, so nothing shows.
+    if (this.load.list && this.load.list.size > 0) {
+      this.loadingScreen = new LoadingScreen(this);
+    }
   }
 
   // =================================
@@ -417,7 +427,7 @@ export default class GameScene extends Phaser.Scene {
     // Skip quietly if the sound file did not load
     if (!this.cache.audio.exists("coin-sfx")) return;
 
-    this.sound.play("coin-sfx", { volume: 0.6 });
+    this.sound.play("coin-sfx", { volume: COIN_VOLUME });
   }
 
   // =================================

@@ -9,14 +9,19 @@
 const AUDIO_PATH = "/assets/soundassets";
 
 // name -> file + volume. GameScene plays them with sfx.play(name).
+// Volumes are kept lower than the music (1 = full) so the
+// background music stays in front. The coin sound volume is
+// COIN_VOLUME in GameScene.js.
 export const SOUND_FILES = {
-  jump: { file: "Drimo-Jump-Sound.mp3", volume: 0.5 },
-  death: { file: "Drimo-Death.mp3", volume: 0.8 }
+  jump: { file: "Drimo-Jump-Sound.mp3", volume: 0.25 },
+  hit: { file: "Drimo-Hit-Sound.mp3", volume: 0.4 },
+  death: { file: "Drimo-Death.mp3", volume: 0.5 }
 };
 
 // Looping background music (public/assets/soundassets).
 // The file name must match exactly, including capitalization.
-export const MUSIC_FILE = { file: "Background-music.mp3", volume: 0.95 };
+// 1 is the maximum volume Phaser allows.
+export const MUSIC_FILE = { file: "Background-music.mp3", volume: 1 };
 
 const sfxKey = (name) => `sfx-${name}`;
 const MUSIC_KEY = "music";

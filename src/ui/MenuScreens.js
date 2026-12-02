@@ -4,7 +4,8 @@ const TITLE_CARD_KEEPS_SUBTITLE = false;
 
 // Title card size. 1 = fit inside a 1000 x 420 box, 2 = twice that.
 // The card is never wider than the screen (see MAX_WIDTH below).
-const TITLE_CARD_SIZE = 2;
+// Was 2: made smaller. Try 1.3 for smaller or 1.7 for bigger.
+const TITLE_CARD_SIZE = 1.5;
 const TITLE_CARD_MAX_WIDTH = 1880;
 
 export default class MenuScreens {
